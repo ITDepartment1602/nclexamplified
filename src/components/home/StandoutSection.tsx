@@ -65,7 +65,7 @@ const features = [
 
 const StandoutSection: React.FC = () => {
   return (
-    <section className="py-16 lg:py-20 bg-white">
+    <section id="why-choose-us" className="py-16 lg:py-20 bg-white">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <SectionHeader
           badge="Why Choose Us"

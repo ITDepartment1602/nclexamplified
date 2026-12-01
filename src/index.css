@@ -193,14 +193,11 @@
 
 /* Featured USRNs (TestimonialSlider): the active dot fills while autoplay counts
    down, and the "tap a card" hand gives a small tap now and then */
+/* footer links jump to these sections — leave room for the fixed navbar */
+section[id], #mission { scroll-margin-top: 5.5rem; }
+
 @keyframes featured-dot-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes tap { 0%, 60%, 100% { transform: none; } 70% { transform: translateY(-2px) scale(.92); } 80% { transform: none; } }
-
-/* About page emblem: the ring of text around the seal turns slowly */
-@keyframes emblem-spin { to { transform: rotate(360deg); } }
-.emblem-spin { animation: emblem-spin 50s linear infinite; }
-@media (prefers-reduced-motion: reduce) { .emblem-spin { animation: none; } }
-html.lite .emblem-spin { animation: none; }
 
 /* Slow decorative "breathing" — CSS so it runs on the compositor, not the main thread */
 @keyframes breathe {

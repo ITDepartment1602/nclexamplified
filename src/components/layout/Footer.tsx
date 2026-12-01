@@ -2,255 +2,347 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
+  ArrowRight,
+  ArrowUpRight,
+  Clock,
   Facebook,
+  Globe2,
+  Headphones,
   Mail,
   MapPin,
+  MessageCircle,
   Phone,
-  Clock,
-  ExternalLink,
-  ChevronRight,
-  ArrowRight,
 } from "lucide-react";
+import { openEnrollDialog } from "@/lib/enroll";
+
+/*
+ * Every link here points at a page or section that exists on the site (the
+ * "#…" anchors are section ids, scrolled to by ScrollToHash) or at one of our
+ * live external pages. Add a link only once its page/section exists.
+ */
+type FooterLink = { label: string; to: string; external?: boolean };
+
+const EXPLORE: FooterLink[] = [
+  { label: "Home", to: "/" },
+  { label: "About NCLEX Amplified", to: "/about" },
+  { label: "Mission & Vision", to: "/about#mission" },
+  { label: "Meet Our Founder", to: "/about#founder" },
+  { label: "Awards & Recognitions", to: "/about#awards" },
+  { label: "Giving Back", to: "/about#charity" },
+  { label: "NCLEX Success Stories", to: "/#featured-usrns" },
+];
+
+const PROGRAM: FooterLink[] = [
+  { label: "NCLEX-RN Review Program", to: "/services" },
+  { label: "What's Included", to: "/services#included" },
+  { label: "Program Overview", to: "/services#program-overview" },
+  { label: "Studium CAT", to: "/services#studium" },
+  { label: "NCLEX Cycle Calendar", to: "/#calendar" },
+  { label: "Why Choose Us", to: "/#why-choose-us" },
+];
+
+const RESOURCES: FooterLink[] = [
+  {
+    label: "Student Login",
+    to: "https://nclexamplifiedreviewcenter.com/nclex/login",
+    external: true,
+  },
+  {
+    label: "Try the Dashboard Demo",
+    to: "https://nclexamplifiedreviewcenter.com/nclex/video%20tutorials/video/guest.php?bundle_name=BUNDLE&course_name=Demo",
+    external: true,
+  },
+  {
+    label: "Studium CAT Platform",
+    to: "https://home.studium.cat",
+    external: true,
+  },
+  {
+    label: "Technical Support",
+    to: "https://www.facebook.com/NCLEXAmplifiedTechSupport",
+    external: true,
+  },
+  {
+    label: "Our Pathway Processing",
+    to: "https://www.ourpathwayprocessing.com/",
+    external: true,
+  },
+];
+
+const FACEBOOK = "https://www.facebook.com/NCLEXAmplifiedReviewCenter";
+const TIKTOK = "https://www.tiktok.com/@nclexamplifiedofficial";
+const EMAIL = "amplifiedreviewcenter@gmail.com";
+
+/* lucide has no TikTok mark, so it's drawn here (fills with the text colour) */
+const TikTokIcon: React.FC<{ className?: string }> = ({ className }) => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    aria-hidden
+    className={className}
+  >
+    <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" />
+  </svg>
+);
+
+const linkClass =
+  "group inline-flex items-center gap-1.5 text-sm text-slate-300 transition-colors duration-200 hover:text-white focus:outline-none focus-visible:text-white focus-visible:underline";
+
+const FooterLinkItem: React.FC<{ link: FooterLink }> = ({ link }) =>
+  link.external ? (
+    <a
+      href={link.to}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={linkClass}
+    >
+      {link.label}
+      <ArrowUpRight
+        className="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-70"
+        aria-hidden
+      />
+    </a>
+  ) : (
+    <Link to={link.to} className={linkClass}>
+      {link.label}
+    </Link>
+  );
+
+const LinkColumn: React.FC<{ title: string; links: FooterLink[] }> = ({
+  title,
+  links,
+}) => (
+  <nav aria-label={title}>
+    <h3 className="text-[0.95rem] font-semibold text-white">{title}</h3>
+    <ul className="mt-4 space-y-3">
+      {links.map((l) => (
+        <li key={l.label}>
+          <FooterLinkItem link={l} />
+        </li>
+      ))}
+    </ul>
+  </nav>
+);
 
 const Footer: React.FC = () => {
-  const partnerLogos = [
-    {
-      id: 1,
-      path: "/images/partners/partner-1.webp",
-      alt: "Partner 1",
-    },
-    {
-      id: 2,
-      path: "/images/partners/partner-2.webp",
-      alt: "Partner 2",
-    },
-    {
-      id: 3,
-      path: "/images/partners/partner-3.webp",
-      alt: "Partner 3",
-    },
-    {
-      id: 4,
-      path: "/images/partners/partner-4.webp",
-      alt: "Partner 4",
-    },
-    {
-      id: 5,
-      path: "/images/partners/partner-5.webp",
-      alt: "Partner 5",
-    },
-  ];
-
-  const currentYear = new Date().getFullYear();
+  const year = new Date().getFullYear();
 
   return (
-    <footer className="relative bg-white text-slate-900 overflow-hidden">
-      {/* ─── PRE-FOOTER CTA ─── */}
-      <div className="relative z-10 container mx-auto px-4 -mb-16">
+    <footer className="relative overflow-hidden bg-[#0d1838] font-sans text-slate-300">
+      {/* ─── call to action ─── */}
+      <div className="relative overflow-hidden bg-gradient-to-br from-nclex-blue via-[#34479a] to-[#2a3a7d]">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(closest-side,rgba(255,255,255,0.12),transparent)]"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -bottom-28 -left-24 h-72 w-72 rounded-full bg-[radial-gradient(closest-side,rgba(192,64,65,0.28),transparent)]"
+        />
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-nclex-blue to-[#2a3a7d] p-8 md:p-12 shadow-xl"
+          viewport={{ once: true, margin: "-40px" }}
+          transition={{ duration: 0.6, ease: "easeOut" }}
+          className="container relative mx-auto px-4 py-12 text-center sm:px-6 lg:px-8 lg:py-14"
         >
-          {/* soft glows as gradients rather than filter: blur() layers */}
-          <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-[radial-gradient(circle,rgba(255,255,255,0.1)_30%,transparent_70%)]" />
-          <div className="absolute bottom-0 left-0 -ml-16 -mb-16 w-64 h-64 bg-[radial-gradient(circle,rgba(192,64,65,0.2)_30%,transparent_70%)]" />
-
-          <div className="relative flex flex-col md:flex-row items-center justify-between gap-8">
-            <div className="text-center md:text-left space-y-4">
-              <h2 className="text-3xl md:text-4xl font-bold text-white tracking-tight">
-                Ready to Achieve Your{" "}
-                <span className="text-[#8aa9ff]">American Dream?</span>
-              </h2>
-              <p className="text-blue-100 max-w-md text-lg">
-                Join the leading NCLEX review center in the Philippines and
-                start your global nursing career today.
-              </p>
-            </div>
-            <Link
-              to="/contact"
-              className="group flex items-center gap-3 bg-white text-nclex-blue px-8 py-4 rounded-full font-bold text-lg hover:bg-green-400 hover:text-white transition-all duration-300 shadow-xl"
+          <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+            Ready to Take the Next Step in Your Nursing Career?
+          </h2>
+          <p className="mx-auto mt-3 max-w-2xl text-base text-blue-100 sm:text-lg">
+            Your USRN dream is closer than you think. Start your journey with
+            NCLEX Amplified today.
+          </p>
+          <p className="mt-5 text-2xl font-extrabold tracking-tight text-[#FCD34D] sm:text-3xl">
+            YOU&rsquo;RE NEXT!
+          </p>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={openEnrollDialog}
+              className="group inline-flex h-12 items-center gap-2 rounded-xl bg-nclex-red px-6 text-sm font-bold text-white shadow-[0_10px_24px_-10px_rgba(192,64,65,0.9)] transition-[background-color,transform] duration-300 hover:-translate-y-0.5 hover:bg-[#d9363a] focus:outline-none focus-visible:ring-4 focus-visible:ring-white/40"
             >
               Enroll Now
-              <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            </button>
+            <Link
+              to="/contact"
+              className="inline-flex h-12 items-center gap-2 rounded-xl bg-white px-6 text-sm font-bold text-[#1b2759] transition-[background-color,transform] duration-300 hover:-translate-y-0.5 hover:bg-blue-50 focus:outline-none focus-visible:ring-4 focus-visible:ring-white/40"
+            >
+              <MessageCircle className="h-4 w-4" />
+              Inquire Now
             </Link>
           </div>
         </motion.div>
       </div>
 
-      {/* ─── MAIN FOOTER CONTENT ─── */}
-      <div className="container mx-auto pt-32 pb-12 px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-8">
-          {/* Column 1: Brand & Bio */}
-          <div className="space-y-4">
-            <div className="flex items-center gap-3">
-              {/* 62 KB raster of Logo.svg (848 KB); the padding matches the SVG's own margin */}
+      {/* ─── main ─── */}
+      <div className="container mx-auto px-4 pb-10 pt-12 sm:px-6 lg:px-8 lg:pt-16">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[1.3fr_1fr_1fr_1fr_1.45fr] lg:gap-x-8">
+          {/* brand */}
+          <div className="col-span-2 border-b border-white/10 pb-10 lg:col-span-1 lg:border-0 lg:pb-0">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-3.5"
+              aria-label="NCLEX Amplified Review Center — home"
+            >
               <img
                 src="/images/logo-loader.webp"
-                alt="Logo"
-                width={80}
-                height={80}
+                alt=""
+                width={64}
+                height={64}
                 loading="lazy"
                 decoding="async"
-                className="h-20 w-20 p-[4.5px]"
+                className="h-16 w-16 shrink-0 object-contain"
               />
-              <div className="flex flex-col">
-                <span className="text-2xl font-black text-nclex-blue leading-none">
-                  NCLEX
+              <span className="leading-tight">
+                <span className="block text-xl font-bold text-white">
+                  NCLEX <span className="text-[#8aa9ff]">Amplified</span>
                 </span>
-                <span className="text-xl font-bold text-nclex-red tracking-tight">
-                  Amplified
+                <span className="mt-0.5 block text-xs font-semibold uppercase tracking-[0.2em] text-slate-300">
+                  Review Center
                 </span>
-              </div>
-            </div>
-            <p className="text-slate-500 italic text-start text-sm leading-relaxed">
-              "Founded in 2021, we are the Philippines' premier review center,
-              dedicated to empowering nurses to conquer the NCLEX and thrive
-              globally."
+              </span>
+            </Link>
+            <p className="mt-5 text-xs font-bold uppercase tracking-[0.08em] text-[#FCD34D]">
+              Your ultimate key to NCLEX success!
             </p>
-            <div className="flex items-center gap-4 pt-2">
+            <p className="mt-2.5 max-w-sm text-sm leading-6 text-slate-400">
+              Empowering registered nurses worldwide through comprehensive NCLEX
+              preparation, innovative learning solutions, and dedicated academic
+              support.
+            </p>
+            <div className="mt-5 flex gap-2.5">
               <a
-                href="https://www.facebook.com/NCLEXAmplifiedReviewCenter"
+                href={FACEBOOK}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-3 rounded-full bg-slate-50 border border-slate-200 text-slate-400 hover:text-white hover:bg-nclex-blue transition-all"
+                aria-label="NCLEX Amplified on Facebook"
+                className="grid h-10 w-10 place-items-center rounded-xl bg-white/[0.07] text-slate-200 transition-colors hover:bg-nclex-blue hover:text-white"
               >
-                <Facebook size={20} />
+                <Facebook className="h-[18px] w-[18px]" />
               </a>
               <a
-                href="mailto:amplifiedreviewcenter@gmail.com"
-                className="p-3 rounded-full bg-slate-50 border border-slate-200 text-slate-400 hover:text-white hover:bg-nclex-blue transition-all"
+                href={TIKTOK}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="NCLEX Amplified on TikTok"
+                className="grid h-10 w-10 place-items-center rounded-xl bg-white/[0.07] text-slate-200 transition-colors hover:bg-nclex-blue hover:text-white"
               >
-                <Mail size={20} />
+                <TikTokIcon className="h-4 w-4" />
+              </a>
+              <a
+                href={`mailto:${EMAIL}`}
+                aria-label={`Email ${EMAIL}`}
+                className="grid h-10 w-10 place-items-center rounded-xl bg-white/[0.07] text-slate-200 transition-colors hover:bg-nclex-blue hover:text-white"
+              >
+                <Mail className="h-[18px] w-[18px]" />
               </a>
             </div>
           </div>
 
-          {/* Column 2: Navigation */}
-          <div className="space-y-6 lg:pl-10">
-            <h3 className="text-sm font-bold text-slate-900 uppercase tracking-[0.2em]">
-              Navigation
-            </h3>
-            <ul className="space-y-4">
-              {[
-                { name: "Home", path: "/" },
-                { name: "About Us", path: "/about" },
-                { name: "Our Services", path: "/services" },
-                { name: "Contact", path: "/contact" },
-                {
-                  name: "Login Portal",
-                  path: "https://nclexamplifiedreviewcenter.com/nclex/login",
-                  external: true,
-                },
-              ].map((link) => (
-                <li key={link.name}>
-                  {link.external ? (
-                    <a
-                      href={link.path}
-                      className="group flex items-center text-slate-600 hover:text-nclex-blue transition-colors text-sm font-medium"
-                    >
-                      <ChevronRight className="w-4 h-4 mr-2 text-nclex-red opacity-0 -ml-4 group-hover:opacity-100 group-hover:ml-0 transition-all" />
-                      {link.name}
-                      <ExternalLink size={12} className="ml-2 opacity-50" />
-                    </a>
-                  ) : (
-                    <Link
-                      to={link.path}
-                      className="group flex items-center text-slate-600 hover:text-nclex-blue transition-colors text-sm font-medium"
-                    >
-                      <ChevronRight className="w-4 h-4 mr-2 text-nclex-red opacity-0 -ml-4 group-hover:opacity-100 group-hover:ml-0 transition-all" />
-                      {link.name}
-                    </Link>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
+          <LinkColumn title="Explore Amplified" links={EXPLORE} />
+          <LinkColumn title="Review Program" links={PROGRAM} />
+          <LinkColumn title="Student Resources" links={RESOURCES} />
 
-          {/* Column 3: Schedule */}
-          <div className="space-y-6">
-            <h3 className="text-sm font-bold text-slate-900 uppercase tracking-[0.2em]">
-              Working Hours
+          {/* contact */}
+          <div>
+            <h3 className="text-[0.95rem] font-semibold text-white">
+              Connect With Us
             </h3>
-            <div className="rounded-2xl bg-slate-50 border border-slate-100 p-5 space-y-4">
-              <div className="flex items-start gap-4">
-                <div className="p-2 rounded-lg bg-nclex-blue/10 text-nclex-blue">
-                  <Clock size={20} />
-                </div>
-                <div>
-                  <p className="text-slate-900 font-semibold">
-                    Monday – Saturday
-                  </p>
-                  <p className="text-slate-500 text-sm">8:00 AM – 5:00 PM</p>
-                  <p className="text-nclex-red text-[0.65rem] font-bold uppercase mt-1 tracking-tighter">
-                    Philippine Standard Time
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Column 4: Contact */}
-          <div className="space-y-6">
-            <h3 className="text-sm font-bold text-slate-900 uppercase tracking-[0.2em]">
-              Get In Touch
-            </h3>
-            <ul className="space-y-5 text-slate-600">
-              <li className="flex items-start gap-4">
-                <div className="mt-1 text-nclex-blue">
-                  <MapPin size={20} />
-                </div>
-                <span className="text-sm">Bacoor, Cavite, Philippines</span>
+            <ul className="mt-4 space-y-3.5 text-sm">
+              <li className="flex gap-2.5">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#8aa9ff]" />
+                <span>Bacoor, Cavite, Philippines</span>
               </li>
-              <li className="flex items-start gap-4">
-                <div className="mt-1 text-nclex-blue">
-                  <Phone size={20} />
-                </div>
-                <span className="text-sm">0926 102 1491</span>
-              </li>
-              <li className="flex items-start gap-4">
-                <div className="mt-1 text-nclex-blue">
-                  <Mail size={20} />
-                </div>
+              <li>
                 <a
-                  href="mailto:amplifiedreviewcenter@gmail.com"
-                  className="text-sm hover:text-nclex-blue transition-colors"
+                  href="tel:09261021491"
+                  className="flex gap-2.5 transition-colors hover:text-white"
                 >
-                  amplifiedreviewcenter@gmail.com
+                  <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#8aa9ff]" />
+                  <span>+63 926 102 1491</span>
                 </a>
               </li>
+              <li>
+                <a
+                  href={`mailto:${EMAIL}`}
+                  className="flex gap-2.5 transition-colors hover:text-white"
+                >
+                  <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#8aa9ff]" />
+                  {/* if it has to wrap, wrap at the @ rather than mid-word */}
+                  <span className="min-w-0">
+                    {EMAIL.split("@")[0]}
+                    <wbr />@{EMAIL.split("@")[1]}
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href={FACEBOOK}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex gap-2.5 transition-colors hover:text-white"
+                >
+                  <Facebook className="mt-0.5 h-4 w-4 shrink-0 text-[#8aa9ff]" />
+                  <span>NCLEX Amplified Review Center</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href={TIKTOK}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex gap-2.5 transition-colors hover:text-white"
+                >
+                  <TikTokIcon className="mt-0.5 h-4 w-4 shrink-0 text-[#8aa9ff]" />
+                  <span>@nclexamplifiedofficial</span>
+                </a>
+              </li>
+              <li className="flex gap-2.5">
+                <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[#8aa9ff]" />
+                <span>
+                  Mon – Sat, 8:00 AM – 5:00 PM
+                  <span className="block text-xs text-slate-500">
+                    Philippine Standard Time
+                  </span>
+                </span>
+              </li>
             </ul>
+            <Link
+              to="/contact"
+              className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white/[0.07] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/[0.12] sm:w-auto lg:w-full"
+            >
+              <Headphones className="h-4 w-4" />
+              Contact Student Support
+            </Link>
           </div>
+          {/* spans every column of the grid, so it sits in the middle of the footer */}
+          <p className="col-span-2 mt-2 text-center text-2xl font-bold italic text-[#FCD34D] lg:col-span-5">
+            To GOD be all the glory.
+          </p>
         </div>
 
-        {/* ─── PARTNERS & COPYRIGHT ─── */}
-        <div className="mt-10 pt-12 border-t border-slate-100">
-          <div className="flex flex-col items-center gap-12">
-            {/* Logos */}
-            <div className="flex flex-wrap justify-center items-center gap-6 md:gap-12 opacity-40 grayscale hover:grayscale-0 hover:opacity-100 transition-all duration-500">
-              {partnerLogos.map((logo) => (
-                <img
-                  key={logo.id}
-                  src={logo.path}
-                  alt={logo.alt}
-                  width={40}
-                  height={40}
-                  loading="lazy"
-                  decoding="async"
-                  className="h-8 md:h-10 w-auto object-contain"
-                />
-              ))}
-            </div>
+        {/* ─── tagline ─── */}
+        <div className="mt-7 border-t border-white/10 pt-10 text-center">
+          <Globe2
+            className="mx-auto h-7 w-7 text-[#8aa9ff]"
+            strokeWidth={1.75}
+          />
+          <p className="mt-3 text-base font-bold text-white">
+            Proudly Filipino. Globally Connected.
+          </p>
+          <p className="mx-auto mt-1.5 max-w-xl text-sm text-slate-400">
+            Supporting nurses across borders, empowering dreams, and
+            transforming futures.
+          </p>
+        </div>
 
-            {/* Copyright */}
-            <div className="flex items-center justify-center w-full text-slate-400 text-xs">
-              <p className="text-center">
-                © {currentYear} NCLEX Amplified Review Center. All Rights
-                Reserved.
-              </p>
-            </div>
-          </div>
+        {/* ─── bottom ─── */}
+        <div className="mt-10 border-t border-white/10 pt-8 text-center">
+          <p className="text-xs text-slate-500">
+            © {year} NCLEX Amplified Review Center. All rights reserved.
+          </p>
         </div>
       </div>
     </footer>

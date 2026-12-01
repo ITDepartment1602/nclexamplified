@@ -342,6 +342,7 @@ const GlobalReach: React.FC = () => {
 
   return (
     <section
+      id="global-reach"
       ref={sectionRef}
       className="relative bg-white py-14 lg:py-20 overflow-hidden"
     >

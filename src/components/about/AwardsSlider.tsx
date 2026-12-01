@@ -45,7 +45,7 @@ const infiniteImages = createInfiniteArray(awardsImages, repetitions);
 const slides = chunkArray(infiniteImages, imagesPerSlide);
 
 const AwardsSlider: React.FC = () => (
-  <section className="relative overflow-hidden bg-gradient-to-b from-white to-[#f5f7fd] py-16 lg:py-20">
+  <section id="awards" className="relative overflow-hidden bg-gradient-to-b from-white to-[#f5f7fd] py-16 lg:py-20">
     <div className="container mx-auto px-4 sm:px-6 lg:px-8">
       <SectionHeader
         badge="Recognition"

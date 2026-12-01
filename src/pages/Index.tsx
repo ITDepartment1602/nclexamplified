@@ -12,6 +12,7 @@ const CycleCalendar    = lazy(() => import("@/components/home/CycleCalendar"));
 const StandoutSection  = lazy(() => import("@/components/home/StandoutSection"));
 const TestimonialSlider = lazy(() => import("@/components/home/TestimonialSlider"));
 const ProgramOverview  = lazy(() => import("@/components/home/ProgramOverview"));
+const SisterCompany    = lazy(() => import("@/components/home/SisterCompany"));
 
 const Index: React.FC = () => {
   useEffect(() => {
@@ -71,6 +72,8 @@ const Index: React.FC = () => {
           <GlobalReach />
           <CycleCalendar />
           <StandoutSection />
+          {/* mini ad for our sister company, Our Pathway Processing Center */}
+          <SisterCompany />
           <ProgramOverview />
           {/* tells the preloader every section above has rendered */}
           <ReadySignal name="sections" />
