@@ -120,7 +120,7 @@ const ServicesGrid: React.FC = () => {
   return (
     <>
       {/* ════════ What's included — three groups ════════ */}
-      <section className="bg-gradient-to-b from-white to-slate-50 py-16 font-sans lg:py-20">
+      <section id="included" className="bg-gradient-to-b from-white to-slate-50 py-16 font-sans lg:py-20">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeader
             badge="What's Included"
@@ -186,7 +186,7 @@ const ServicesGrid: React.FC = () => {
       </section>
 
       {/* ════════ Studium CAT — Premium Section ════════ */}
-      <section className="relative bg-white overflow-hidden font-sans">
+      <section id="studium" className="relative bg-white overflow-hidden font-sans">
 
         {/* Soft ambient glow */}
         {/* soft brand light — radial gradients that fade out well inside the section,

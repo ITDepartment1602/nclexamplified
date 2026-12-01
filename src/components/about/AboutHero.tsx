@@ -1,12 +1,21 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { Award, BadgeCheck, Compass, Sparkles, Target } from "lucide-react";
+import { Award, BadgeCheck, Check, Compass, Sparkles, Target } from "lucide-react";
 
-/* shown around the seal — different from the stats on the left, so nothing repeats */
+/* listed on the profile card — different from the stats on the left, so nothing repeats */
 const CREDENTIALS = [
-  { icon: BadgeCheck, title: "Unlimited Review", sub: "Until you pass", pos: "sm:-left-4 sm:top-[14%]" },
-  { icon: Award, title: "Award-winning", sub: "CEO of the Year 2024", pos: "sm:-right-8 sm:top-[72%]" },
-  { icon: Sparkles, title: "NGN-ready", sub: "Next Gen NCLEX format", pos: "sm:bottom-[4%] sm:left-0" },
+  { icon: BadgeCheck, title: "Unlimited Review", sub: "Attend every cycle until you pass" },
+  { icon: Sparkles, title: "NGN-ready", sub: "Built for the Next Gen NCLEX format" },
+  { icon: Award, title: "Award-winning", sub: "CEO of the Year 2024" },
+];
+
+/* where our passers work — the countries named in the intro */
+const DESTINATIONS = [
+  { src: "/images/destinations/thumbs/usa.webp", label: "USA" },
+  { src: "/images/destinations/thumbs/uk.webp", label: "United Kingdom" },
+  { src: "/images/destinations/thumbs/canada.webp", label: "Canada" },
+  { src: "/images/destinations/thumbs/saudi-arabia.webp", label: "Saudi Arabia" },
+  { src: "/images/destinations/thumbs/uae.webp", label: "UAE" },
 ];
 
 const PURPOSE = [
@@ -100,87 +109,108 @@ const AboutHero: React.FC = () => {
             </motion.dl>
           </div>
 
-          {/* team photo */}
-          {/* emblem: the official seal inside concentric rings, a slowly turning
-              ring of text, and three credentials around it */}
+          {/* profile card: the seal and name on a navy header, the credentials
+              as a clean list, and where our nurses now work */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8, ease: "easeOut", delay: 0.1 }}
-            className="relative mx-auto aspect-square w-full max-w-[460px] lg:max-w-[520px]"
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, ease: "easeOut", delay: 0.15 }}
+            className="relative mx-auto w-full max-w-[440px] lg:max-w-[460px]"
           >
-            {/* soft halo + rings */}
-            <div aria-hidden className="absolute inset-0 rounded-full bg-[radial-gradient(closest-side,rgba(62,83,160,0.16),rgba(62,83,160,0.04)_70%,transparent)]" />
-            <div aria-hidden className="absolute inset-[4%] rounded-full border border-nclex-blue/10" />
-            <div aria-hidden className="absolute inset-[12%] rounded-full border border-dashed border-nclex-blue/20" />
+            {/* quiet depth behind the card: a dot grid and a brand-blue plate */}
+            <div
+              aria-hidden
+              className="absolute -right-6 -top-6 h-40 w-40 rounded-3xl opacity-70 sm:-right-10 sm:-top-8"
+              style={{ background: "radial-gradient(circle at 1px 1px, rgba(62,83,160,.28) 1.3px, transparent 1.8px) 0 0 / 14px 14px" }}
+            />
+            <div
+              aria-hidden
+              className="absolute -bottom-4 -left-4 h-2/3 w-2/3 rounded-[28px] bg-gradient-to-br from-nclex-blue/15 to-nclex-blue/0 sm:-bottom-6 sm:-left-6"
+            />
 
-            {/* turning text ring */}
-            <svg aria-hidden viewBox="0 0 200 200" className="emblem-spin absolute inset-[12%] h-[76%] w-[76%] text-nclex-blue">
-              <defs>
-                <path id="emblem-ring" d="M100,100 m-88,0 a88,88 0 1,1 176,0 a88,88 0 1,1 -176,0" />
-              </defs>
-              <text fontSize="8.2" fontWeight="600" letterSpacing="3.1" fill="currentColor" opacity="0.55">
-                <textPath href="#emblem-ring">
-                  UNLIMITED REVIEW · UNTIL YOU PASS · EST. 2021 · NCLEX AMPLIFIED ·
-                </textPath>
-              </text>
-            </svg>
-
-            {/* navy disc with the seal */}
-            <div className="absolute inset-[22%] rounded-full bg-gradient-to-br from-nclex-blue via-[#2f418a] to-[#1f2b62] p-[7%] shadow-[0_30px_60px_-24px_rgba(34,48,106,0.65)] ring-8 ring-white">
-              <div className="flex h-full w-full items-center justify-center rounded-full bg-white p-[6%] shadow-inner">
-                <img
-                  src="/images/logo-loader.webp"
-                  alt="NCLEX Amplified Review Center seal"
-                  width={720}
-                  height={720}
-                  decoding="async"
-                  className="h-full w-full object-contain"
-                />
-              </div>
-            </div>
-
-            {/* credentials */}
-            {CREDENTIALS.map(({ icon: Icon, title, sub, pos }, i) => (
-              <motion.div
-                key={title}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.45 + i * 0.12 }}
-                className={`hidden items-center gap-2.5 rounded-2xl sm:absolute sm:flex border border-slate-200/80 bg-white/95 py-2 pl-2 pr-3.5 shadow-[0_16px_32px_-16px_rgba(15,23,42,0.35)] sm:gap-3 sm:py-2.5 sm:pl-2.5 sm:pr-4 ${pos}`}
-              >
-                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#eef1fa] text-nclex-blue sm:h-9 sm:w-9">
-                  <Icon className="h-4 w-4 sm:h-[18px] sm:w-[18px]" strokeWidth={1.9} />
-                </span>
-                <div className="text-left">
-                  <p className="whitespace-nowrap text-xs font-semibold leading-tight text-slate-900 sm:text-sm">{title}</p>
-                  <p className="whitespace-nowrap text-[0.65rem] text-slate-500 sm:text-xs">{sub}</p>
+            <article className="relative overflow-hidden rounded-[28px] border border-slate-200/80 bg-white text-left shadow-[0_1px_2px_rgba(15,23,42,0.04),0_40px_80px_-40px_rgba(30,43,98,0.5)]">
+              {/* header */}
+              <header className="relative overflow-hidden bg-gradient-to-br from-nclex-blue via-[#33468f] to-[#1f2b62] px-6 pb-7 pt-7 sm:px-8 sm:pt-8">
+                <div aria-hidden className="absolute -right-16 -top-16 h-56 w-56 rounded-full border border-white/10" />
+                <div aria-hidden className="absolute -right-6 -top-6 h-36 w-36 rounded-full border border-white/10" />
+                <div className="relative flex items-center gap-4 sm:gap-5">
+                  <span className="grid h-[76px] w-[76px] shrink-0 place-items-center rounded-full bg-white p-1.5 shadow-[0_10px_24px_-8px_rgba(0,0,0,0.45)] ring-4 ring-white/15 sm:h-[84px] sm:w-[84px]">
+                    <img
+                      src="/images/logo-loader.webp"
+                      alt="NCLEX Amplified Review Center seal"
+                      width={720}
+                      height={720}
+                      decoding="async"
+                      className="h-full w-full object-contain"
+                    />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[0.65rem] font-semibold uppercase tracking-[0.22em] text-white/60">
+                      Est. 2021 · Philippines
+                    </p>
+                    <p className="mt-1.5 text-xl font-bold leading-tight tracking-tight text-white sm:text-[1.35rem]">
+                      NCLEX Amplified
+                    </p>
+                    <p className="text-sm text-white/75">Review Center</p>
+                  </div>
                 </div>
-              </motion.div>
-            ))}
-          </motion.div>
+                <div aria-hidden className="relative mt-6 h-1 w-14 rounded-full bg-nclex-red" />
+              </header>
 
-          {/* phones: the credentials sit in a row under the seal instead of over it */}
-          <ul className="-mt-4 flex flex-wrap justify-center gap-2 sm:hidden">
-            {CREDENTIALS.map(({ icon: Icon, title, sub }) => (
-              <li
-                key={title}
-                className="flex items-center gap-2 rounded-xl border border-slate-200/80 bg-white py-1.5 pl-1.5 pr-3 shadow-sm"
-              >
-                <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#eef1fa] text-nclex-blue">
-                  <Icon className="h-3.5 w-3.5" strokeWidth={1.9} />
-                </span>
-                <span className="text-left">
-                  <span className="block text-xs font-semibold leading-tight text-slate-900">{title}</span>
-                  <span className="block text-[0.65rem] text-slate-500">{sub}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
+              {/* credentials */}
+              <ul className="divide-y divide-slate-100 px-6 sm:px-8">
+                {CREDENTIALS.map(({ icon: Icon, title, sub }, i) => (
+                  <motion.li
+                    key={title}
+                    initial={{ opacity: 0, x: 12 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.45, delay: 0.45 + i * 0.1 }}
+                    className="flex items-center gap-4 py-4"
+                  >
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#eef1fa] text-nclex-blue">
+                      <Icon className="h-[18px] w-[18px]" strokeWidth={1.9} />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-semibold text-slate-900 sm:text-[0.95rem]">{title}</p>
+                      <p className="mt-0.5 text-xs text-slate-500 sm:text-[0.8rem]">{sub}</p>
+                    </div>
+                    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-nclex-blue/10 text-nclex-blue">
+                      <Check className="h-3.5 w-3.5" strokeWidth={2.6} />
+                    </span>
+                  </motion.li>
+                ))}
+              </ul>
+
+              {/* reach */}
+              <footer className="flex items-center gap-4 border-t border-slate-100 bg-[#f7f8fc] px-6 py-5 sm:px-8">
+                <ul className="flex shrink-0 -space-x-2.5">
+                  {DESTINATIONS.map((d) => (
+                    <li key={d.label}>
+                      <img
+                        src={d.src}
+                        alt={d.label}
+                        title={d.label}
+                        width={36}
+                        height={36}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-9 w-9 rounded-full object-cover ring-2 ring-white"
+                      />
+                    </li>
+                  ))}
+                </ul>
+                <p className="min-w-0 text-xs leading-5 text-slate-500 sm:text-[0.8rem]">
+                  <span className="block font-semibold text-slate-900">Our nurses work worldwide</span>
+                  USA · UK · Canada · Middle East
+                </p>
+              </footer>
+            </article>
+          </motion.div>
         </div>
 
         {/* ── mission & vision: one light panel, two columns ── */}
         <motion.div
+          id="mission"
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-60px" }}

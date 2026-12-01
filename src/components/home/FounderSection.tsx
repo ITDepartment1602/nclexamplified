@@ -19,7 +19,7 @@ const founder = {
 
 const FounderSection: React.FC = () => {
   return (
-    <section className="relative py-16 overflow-hidden bg-white font-sans">
+    <section id="founder" className="relative py-16 overflow-hidden bg-white font-sans">
       {/* === Ambient background === */}
       <div className="pointer-events-none absolute inset-0">
         <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[700px] h-[400px] rounded-full bg-blue-50 blur-3xl opacity-60" />

@@ -1,6 +1,5 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { Badge } from "@/components/ui/badge";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Check } from "lucide-react";
 
@@ -40,9 +39,6 @@ const ServicesHero: React.FC = () => {
           transition={{ duration: 0.7, ease: "easeOut" }}
           className="max-w-4xl mx-auto text-center"
         >
-          <Badge className="mb-5 bg-nclex-blue text-white border-transparent tracking-wide px-4 py-1 rounded-full">
-            Our Services
-          </Badge>
           <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-slate-900 mb-6 tracking-tight leading-tight">
             <span className="text-nclex-blue">NCLEX</span>{" "}
             <span className="text-nclex-red">AMPLIFIED</span> — Your Ultimate Key to NCLEX Success!

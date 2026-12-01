@@ -1,4 +1,13 @@
-/* First-load preloader — see scene.ts for the animation itself. */
+/* First-load preloader — see Preloader.tsx for the markup and scene.ts for
+   when it leaves.
+
+   Timeline (from first paint):
+     0.10s  the NCLEX Amplified seal pops in (shine sweep at 0.80s)
+     0.30s  "YOU'RE" rises letter by letter
+     0.48s  "NEXT," slams in — shake, flash
+     0.92s  "USRN!" stamps in — shake, flash, confetti, swoosh underline
+     2.10s  intro done (INTRO in scene.ts); leaves once the page is ready
+   Exit (.is-exiting): the seal and tagline zoom away and an iris opens. */
 
 /* keep the scrollbar showing while loading so nothing shifts on reveal;
    Preloader.tsx blocks the actual scrolling */
@@ -13,11 +22,21 @@ html.preloading .agent-standby {
 }
 
 .narc-preloader {
-  --logo-size: 280px;
+  --blue: #3e53a0;
+  --red: #ec1c24;
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.55, 0, 0.8, 0.3);
+  /* when "NEXT," and then "USRN!" land — the flashes, shakes and confetti hang off these */
+  --impact: 0.62s;
+  --impact2: 1.06s;
+
   position: fixed;
   inset: 0;
   z-index: 99999;
   overflow: hidden;
+  display: grid;
+  place-items: center;
   background: radial-gradient(120% 90% at 50% 46%, #ffffff 0%, #f6f8fd 52%, #e8edf8 100%);
   font-family: "Poppins", sans-serif;
   user-select: none;
@@ -25,41 +44,280 @@ html.preloading .agent-standby {
   touch-action: none;
 }
 
-.narc-preloader__canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.narc-preloader__logo {
+/* soft blue glow that breathes behind everything */
+.narc-pl__halo {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: var(--logo-size);
-  height: var(--logo-size);
-  opacity: 0;
-  transform: translate(-50%, -50%) scale(0);
-  will-change: transform, opacity;
+  width: min(110vw, 860px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(62, 83, 160, 0.14), rgba(62, 83, 160, 0.04) 55%, transparent);
+  transform: translate(-50%, -50%);
+  animation:
+    narc-halo-in 0.9s var(--ease-out) both,
+    narc-halo-breathe 2.6s ease-in-out 0.9s infinite;
+  pointer-events: none;
 }
 
-.narc-preloader__logo img {
+.narc-pl__stage {
+  position: relative;
+  padding: 0 16px;
+  animation:
+    narc-shake 0.3s ease-out var(--impact),
+    narc-shake 0.4s ease-out var(--impact2);
+}
+
+/* ─── the seal over the tagline ─── */
+.narc-pl__finale {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(14px, 2.6vh, 24px);
+}
+
+.narc-pl__logo {
+  position: relative;
+  width: clamp(120px, 34vw, 210px);
+  aspect-ratio: 1;
+  animation: narc-logo-in 0.55s var(--ease-pop) 0.1s both;
+}
+.narc-pl__logo img {
   display: block;
   width: 100%;
   height: 100%;
-  filter: drop-shadow(0 18px 38px rgba(62, 83, 160, 0.24));
+  object-fit: contain;
+  filter: drop-shadow(0 12px 24px rgba(62, 83, 160, 0.28));
 }
-
-/* light sweep clipped to the logo's own shape */
-.narc-preloader__shine {
+/* light sweep clipped to the seal's own shape */
+.narc-pl__logo-shine {
   position: absolute;
   inset: 0;
-  opacity: 0;
-  background: linear-gradient(110deg, transparent 40%, rgba(255, 255, 255, 0.8) 50%, transparent 60%);
-  background-size: 260% 100%;
-  background-position: 160% 0;
+  background: linear-gradient(110deg, transparent 38%, rgba(255, 255, 255, 0.85) 50%, transparent 62%) 160% 0 / 260% 100% no-repeat;
   -webkit-mask: url("/images/logo-loader.webp") center / contain no-repeat;
   mask: url("/images/logo-loader.webp") center / contain no-repeat;
+  animation: narc-shine 0.9s ease-in-out 0.8s both;
   pointer-events: none;
+}
+
+/* ─── tagline ─── */
+/* one line where it fits; on narrow screens "USRN!" drops to a second line */
+.narc-pl__tag {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.12em 0.28em;
+  font-size: clamp(36px, 8.2vw, 88px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.narc-pl__you {
+  display: inline-flex;
+  overflow: hidden;
+  padding: 0.08em 0.02em;
+  margin: -0.08em -0.02em;
+  color: var(--blue);
+}
+.narc-pl__ch {
+  display: inline-block;
+  animation: narc-rise 0.4s var(--ease-out) calc(0.3s + var(--i) * 35ms) both;
+}
+
+.narc-pl__next {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  color: var(--red);
+}
+.narc-pl__usrn {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  color: var(--red);
+}
+/* red flash behind each word on impact */
+.narc-pl__next::before,
+.narc-pl__usrn::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 150%;
+  aspect-ratio: 1.8;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(236, 28, 36, 0.3), transparent);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.2);
+  animation: narc-flash 0.6s var(--ease-out) var(--impact);
+  pointer-events: none;
+}
+.narc-pl__usrn::before {
+  animation-delay: var(--impact2);
+}
+.narc-pl__next-word {
+  display: inline-block;
+  animation: narc-slam 0.4s ease-out 0.48s both;
+}
+.narc-pl__usrn-word {
+  display: inline-block;
+  animation: narc-stamp 0.4s ease-out 0.92s both;
+}
+.narc-pl__bang {
+  display: inline-block;
+  margin-left: 0.02em;
+  transform-origin: 50% 90%;
+  animation:
+    narc-bang 0.5s var(--ease-pop) 1.36s both,
+    narc-bang-wiggle 2.4s ease-in-out 2.2s infinite;
+}
+
+/* marker swoosh under NEXT! */
+.narc-pl__swoosh {
+  position: absolute;
+  left: -2%;
+  bottom: -0.2em;
+  width: 104%;
+  height: 0.2em;
+  overflow: visible;
+  fill: none;
+  stroke: var(--red);
+  stroke-width: clamp(4px, 0.07em, 8px);
+  stroke-linecap: round;
+  /* wiped on left → right (a dash draw can't be used: the stroke is non-scaling) */
+  clip-path: inset(-50% 100% -50% 0);
+  animation: narc-wipe 0.35s var(--ease-out) 1.2s forwards;
+}
+
+/* confetti */
+.narc-pl__confetti {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.narc-pl__bit {
+  position: absolute;
+  left: calc(var(--s) / -2);
+  top: calc(var(--s) / -2);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: var(--blue);
+  opacity: 0;
+  animation: narc-confetti 1s cubic-bezier(0.15, 0.7, 0.35, 1) calc(var(--impact2) + var(--d)) both;
+}
+.narc-pl__bit--red {
+  background: var(--red);
+}
+.narc-pl__bit--cross {
+  width: calc(var(--s) * 1.5);
+  height: calc(var(--s) * 1.5);
+  border-radius: 0;
+  background:
+    linear-gradient(var(--red), var(--red)) center / 100% 34% no-repeat,
+    linear-gradient(var(--red), var(--red)) center / 34% 100% no-repeat;
+}
+
+/* ─── exit ─── */
+.is-exiting .narc-pl__finale {
+  animation: narc-finale-out 0.45s var(--ease-in) both;
+}
+.is-exiting .narc-pl__halo {
+  animation: narc-fade-out 0.6s ease both;
+}
+
+/* ─── keyframes ─── */
+@keyframes narc-halo-in {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+}
+@keyframes narc-halo-breathe {
+  50% { transform: translate(-50%, -50%) scale(1.08); }
+}
+
+@keyframes narc-logo-in {
+  0% { opacity: 0; transform: translateY(18px) scale(0.3) rotate(-24deg); }
+  50% { opacity: 1; }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes narc-shine {
+  from { background-position: 160% 0; }
+  to { background-position: -60% 0; }
+}
+
+@keyframes narc-rise {
+  from { transform: translateY(105%) rotate(8deg); }
+  to { transform: none; }
+}
+@keyframes narc-slam {
+  0% { opacity: 0; transform: scale(3.2); filter: blur(10px); }
+  35% { opacity: 1; transform: scale(0.88); filter: blur(0); }
+  55% { transform: scale(1.07); }
+  78% { transform: scale(0.98); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+@keyframes narc-stamp {
+  0% { opacity: 0; transform: scale(2.2) rotate(-8deg); filter: blur(6px); }
+  35% { opacity: 1; transform: scale(0.9) rotate(2deg); filter: blur(0); }
+  60% { transform: scale(1.05) rotate(0); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+@keyframes narc-flash {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.3); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.5); }
+}
+@keyframes narc-bang {
+  0% { opacity: 0; transform: translateY(-120%) scaleY(1.3); }
+  55% { opacity: 1; transform: translateY(0) scaleY(0.8) scaleX(1.15); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes narc-bang-wiggle {
+  0%, 70%, 100% { transform: none; }
+  76% { transform: rotate(12deg); }
+  84% { transform: rotate(-9deg); }
+  92% { transform: rotate(4deg); }
+}
+@keyframes narc-wipe {
+  to { clip-path: inset(-50% 0 -50% 0); }
+}
+@keyframes narc-confetti {
+  0% { opacity: 0; transform: translate(0, 0) scale(0); }
+  12% { opacity: 1; transform: translate(calc(var(--dx) * 0.25), calc(var(--dy) * 0.25)) scale(1.1); }
+  100% { opacity: 0; transform: translate(var(--dx), calc(var(--dy) + 46px)) rotate(var(--r)) scale(0.6); }
+}
+@keyframes narc-shake {
+  0%, 100% { transform: none; }
+  15% { transform: translate(-6px, 3px) rotate(-0.6deg); }
+  35% { transform: translate(5px, -2px) rotate(0.5deg); }
+  55% { transform: translate(-3px, 1px); }
+  75% { transform: translate(2px, 0); }
+}
+
+@keyframes narc-finale-out {
+  to { opacity: 0; transform: scale(1.18); filter: blur(4px); }
+}
+@keyframes narc-fade-out {
+  to { opacity: 0; }
+}
+
+/* ─── reduced motion: no movement, just a fade in and out ─── */
+@media (prefers-reduced-motion: reduce) {
+  .narc-preloader *,
+  .narc-preloader *::before {
+    animation: none !important;
+  }
+  .narc-preloader .narc-pl__stage {
+    animation: narc-fade-in 0.5s ease both !important;
+  }
+  .narc-pl__swoosh {
+    clip-path: none;
+  }
+}
+@keyframes narc-fade-in {
+  from { opacity: 0; }
 }

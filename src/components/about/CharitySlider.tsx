@@ -21,7 +21,7 @@ const charityImages = [
 ];
 
 const CharitySlider: React.FC = () => (
-  <section className="bg-gradient-to-b from-white to-[#f5f7fd] py-16 font-sans lg:py-20">
+  <section id="charity" className="bg-gradient-to-b from-white to-[#f5f7fd] py-16 font-sans lg:py-20">
     <div className="container mx-auto px-4 sm:px-6 lg:px-8">
       <SectionHeader
         badge="Giving Back"

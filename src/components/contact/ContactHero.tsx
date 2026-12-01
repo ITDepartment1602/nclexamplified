@@ -1,7 +1,6 @@
 import React from "react";
 import { Mail, Phone, ShieldCheck, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { motion } from "framer-motion";
 import { useIsMobile } from "@/hooks/use-mobile";
 
@@ -31,11 +30,6 @@ const ContactHero: React.FC = () => {
           transition={{ duration: 0.7, ease: "easeOut" }}
           className="max-w-3xl mx-auto text-center"
         >
-          {/* Badge */}
-          <Badge className="mb-6 bg-nclex-blue text-white border-transparent tracking-wide px-4 py-1 rounded-full">
-            Contact Support
-          </Badge>
-
           <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-5 tracking-tight text-slate-900 leading-tight">
             Let's Talk About Your{" "}
             <span className="text-nclex-blue">NCLEX</span>{" "}

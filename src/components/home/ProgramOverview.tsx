@@ -76,7 +76,7 @@ const ProgramOverview: React.FC = () => {
   }, []);
 
   return (
-    <section className="py-16 lg:py-24 bg-white">
+    <section id="program-overview" className="py-16 lg:py-24 bg-white">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <SectionHeader
           badge="Program Overview"

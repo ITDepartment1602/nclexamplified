@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useInView } from "framer-motion";
 import {
@@ -117,25 +117,6 @@ const fetchPassers = async (): Promise<Passer[]> => {
     return fetchLandingTestimonials();
   }
 };
-
-/* cards visible at once: 1 on phones, 2 from 640px, 3 from 1024px (as on the dashboard) */
-function usePerView() {
-  const get = () =>
-    typeof window === "undefined"
-      ? 3
-      : window.matchMedia("(min-width: 1024px)").matches
-        ? 3
-        : window.matchMedia("(min-width: 640px)").matches
-          ? 2
-          : 1;
-  const [pv, setPv] = useState(get);
-  useEffect(() => {
-    const on = () => setPv(get());
-    window.addEventListener("resize", on);
-    return () => window.removeEventListener("resize", on);
-  }, []);
-  return pv;
-}
 
 /* shrink the message until it fits the card; if it still doesn't, let it scroll */
 function FitQuote({ text }: { text: string }) {
@@ -298,6 +279,28 @@ const FlipCard: React.FC<{
 
 const AUTOPLAY_MS = 6000;
 
+/** newest passers first; otherwise the dashboard's own order is kept */
+const newestFirst = (list: Passer[]) => [...list.filter((p) => p.isNew), ...list.filter((p) => !p.isNew)];
+
+/** where card `i` sits relative to the centre one: 0 = centre, ±1 = beside it, … (wraps around) */
+function ringOffset(i: number, idx: number, n: number) {
+  let o = (((i - idx) % n) + n) % n;
+  if (o > n / 2) o -= n;
+  return o;
+}
+
+/* how each position looks — translate percentages are of the card's own width */
+function placement(o: number) {
+  const a = Math.abs(o);
+  if (a === 0) return { transform: "translateX(-50%)", opacity: 1, z: 3 };
+  if (a === 1) return { transform: `translateX(calc(-50% + ${o * 96}%)) scale(.8)`, opacity: 0.55, z: 2 };
+  if (a === 2) return { transform: `translateX(calc(-50% + ${o * 150}%)) scale(.62)`, opacity: 0, z: 1 };
+  return { transform: `translateX(calc(-50% + ${Math.sign(o) * 190}%)) scale(.5)`, opacity: 0, z: 0 };
+}
+
+const navBtn =
+  "grid h-11 w-11 place-items-center rounded-full border border-slate-200 bg-white text-slate-900 shadow-[0_1px_2px_rgba(15,23,42,.06),0_8px_18px_-12px_rgba(30,43,88,.5)] transition-colors hover:border-nclex-blue hover:bg-nclex-blue hover:text-white active:scale-[.92] focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[#93A5E8]";
+
 const TestimonialSlider = () => {
   const { data } = useQuery({
     queryKey: ["landing-featured-usrns"],
@@ -306,39 +309,47 @@ const TestimonialSlider = () => {
     refetchOnWindowFocus: false,
   });
   // Once the dashboard answers, its list is final — even when it is empty.
-  const passers = data ?? FALLBACK;
+  const passers = useMemo(() => newestFirst(data ?? FALLBACK), [data]);
+  const n = passers.length;
 
-  const pv = usePerView();
-  const pages = Math.max(1, passers.length - pv + 1);
   const [idx, setIdx] = useState(0);
-  const [flipped, setFlipped] = useState<Set<Passer["id"]>>(new Set());
+  // only the centre card can be turned over
+  const [flipped, setFlipped] = useState<Passer["id"] | null>(null);
   const [hover, setHover] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
   const entered = useInView(sectionRef, { once: true, amount: 0.2 });
   const visible = useInView(sectionRef, { amount: 0.1 });
   const reduced = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  // a fresh list always opens on its newest passer, in the centre
   useEffect(() => {
-    if (idx > pages - 1) setIdx(pages - 1);
-  }, [idx, pages]);
+    setIdx(0);
+    setFlipped(null);
+  }, [passers]);
 
-  const go = useCallback((i: number) => setIdx(((i % pages) + pages) % pages), [pages]);
+  const go = useCallback(
+    (i: number) => {
+      setFlipped(null);
+      setIdx(((i % n) + n) % n);
+    },
+    [n],
+  );
 
-  // autoplay pauses off-screen, on hover, and while any card is turned over
-  const running = pages > 1 && visible && !hover && flipped.size === 0 && !reduced;
+  // autoplay pauses off-screen, on hover, and while the centre card is turned over
+  const running = n > 1 && visible && !hover && flipped === null && !reduced;
   useEffect(() => {
     if (!running) return;
     const t = window.setTimeout(() => go(idx + 1), AUTOPLAY_MS);
     return () => window.clearTimeout(t);
   }, [running, idx, go]);
 
-  const toggle = (id: Passer["id"]) =>
-    setFlipped((s) => {
-      const n = new Set(s);
-      if (n.has(id)) n.delete(id);
-      else n.add(id);
-      return n;
-    });
+  // A card that wraps from one end of the ring to the other jumps instead of
+  // sliding across the centre (only visible with very short lists).
+  const offsets = passers.map((_, i) => ringOffset(i, idx, n));
+  const prevOffsets = useRef<number[]>([]);
+  useEffect(() => {
+    prevOffsets.current = offsets;
+  });
 
   // swipe
   const drag = useRef<{ x: number; y: number } | null>(null);
@@ -351,12 +362,18 @@ const TestimonialSlider = () => {
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(e.clientY - d.y)) go(idx + (dx < 0 ? 1 : -1));
   };
 
-  if (!passers.length) return null;
+  if (!n) return null;
 
   return (
     <section
+      id="featured-usrns"
       ref={sectionRef}
       aria-labelledby="featured-usrns-title"
+      // the browser scrolls a clipped box to show a focused element; the
+      // carousel moves by transform only, so undo any such scroll
+      onScroll={(e) => {
+        e.currentTarget.scrollLeft = 0;
+      }}
       className="relative overflow-hidden border-b border-slate-200 bg-gradient-to-b from-white to-[#F4F6FD] py-14 sm:py-[72px]"
     >
       {/* dotted backdrop faded at the edges + soft indigo glow (as on the dashboard) */}
@@ -396,96 +413,103 @@ const TestimonialSlider = () => {
           </span>
         </div>
 
-        {/* slider */}
+        {/* carousel: the current passer large in the centre, neighbours smaller on each side */}
         <div onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
           <div
-            className="-my-5 touch-pan-y overflow-hidden py-5"
-            // the browser scrolls a clipped box to show a focused element; the
-            // slider moves by transform only, so undo any such scroll
-            onScroll={(e) => {
-              e.currentTarget.scrollLeft = 0;
-            }}
+            className="relative touch-pan-y transition-[opacity,transform] duration-[800ms] [--w:82%] [transition-timing-function:cubic-bezier(.16,1,.3,1)] sm:[--w:58%] lg:[--w:40%] xl:[--w:36%]"
+            style={{ opacity: entered ? 1 : 0, transform: entered ? "none" : "translateY(26px)" }}
             onPointerDown={onPointerDown}
             onPointerUp={onPointerUp}
             aria-roledescription="carousel"
             aria-label="Featured USRNs"
           >
-            <div
-              className="flex items-stretch transition-transform duration-[800ms] [transition-timing-function:cubic-bezier(.16,1,.3,1)]"
-              style={{ transform: `translateX(-${(idx * 100) / pv}%)` }}
-            >
-              {passers.map((p, i) => (
+            {/* sizes the stage to the centre card */}
+            <div aria-hidden className="invisible mx-auto aspect-[6/5] max-[380px]:aspect-square" style={{ width: "var(--w)" }} />
+
+            {passers.map((p, i) => {
+              const o = offsets[i];
+              const centre = o === 0;
+              const hidden = Math.abs(o) > 1;
+              const prev = prevOffsets.current[i];
+              const jump = prev !== undefined && Math.abs(prev - o) > 1;
+              const pl = placement(o);
+              return (
                 <div
                   key={p.id}
                   role="group"
                   aria-roledescription="slide"
-                  aria-label={`${i + 1} of ${passers.length}`}
-                  className="min-w-0 shrink-0 px-[11px] transition-[opacity,transform] duration-[800ms] [transition-timing-function:cubic-bezier(.16,1,.3,1)]"
+                  aria-label={`${i + 1} of ${n}${p.isNew ? ", new passer" : ""}`}
+                  aria-hidden={hidden || undefined}
+                  {...(hidden ? { inert: "" as unknown as boolean } : {})}
+                  className={`absolute left-1/2 top-0 rounded-[20px] ${
+                    centre ? "shadow-[0_34px_60px_-30px_rgba(30,43,88,.6)]" : "shadow-[0_18px_40px_-28px_rgba(30,43,88,.5)]"
+                  }`}
                   style={{
-                    flexBasis: `${100 / pv}%`,
-                    opacity: entered ? 1 : 0,
-                    transform: entered ? "none" : "translateY(26px)",
-                    transitionDelay: entered ? `${i * 110}ms` : "0ms",
+                    width: "var(--w)",
+                    transform: pl.transform,
+                    opacity: pl.opacity,
+                    zIndex: pl.z,
+                    pointerEvents: hidden ? "none" : undefined,
+                    transition: jump
+                      ? "none"
+                      : "transform 800ms cubic-bezier(.16,1,.3,1), opacity 800ms cubic-bezier(.16,1,.3,1), box-shadow 800ms",
                   }}
                 >
                   <FlipCard
                     p={p}
-                    flipped={flipped.has(p.id)}
-                    onFlip={() => toggle(p.id)}
+                    flipped={centre && flipped === p.id}
+                    // the centre card turns over; a side card is brought to the centre
+                    onFlip={centre ? () => setFlipped((f) => (f === p.id ? null : p.id)) : () => go(i)}
                     onFocusCard={() => {
-                      if (i < idx || i >= idx + pv) setIdx(Math.min(i, pages - 1));
+                      if (!centre) go(i);
                     }}
                   />
                 </div>
-              ))}
-            </div>
+              );
+            })}
           </div>
 
-          {pages > 1 && (
+          {n > 1 && (
             <div className="mt-7 flex items-center justify-center gap-4">
-              <button
-                type="button"
-                onClick={() => go(idx - 1)}
-                aria-label="Previous passers"
-                className="grid h-11 w-11 place-items-center rounded-full border border-slate-200 bg-white text-slate-900 shadow-[0_1px_2px_rgba(15,23,42,.06),0_8px_18px_-12px_rgba(30,43,88,.5)] transition-colors hover:border-nclex-blue hover:bg-nclex-blue hover:text-white active:scale-[.92] focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[#93A5E8]"
-              >
+              <button type="button" onClick={() => go(idx - 1)} aria-label="Previous passer" className={navBtn}>
                 <ChevronLeft className="h-4 w-4" />
               </button>
-              <div className="flex items-center gap-[7px]">
-                {Array.from({ length: pages }, (_, i) => {
-                  const on = i === idx;
-                  return (
-                    <button
-                      key={i}
-                      type="button"
-                      onClick={() => go(i)}
-                      aria-label={`Go to slide ${i + 1}`}
-                      aria-current={on}
-                      className={`relative h-2 overflow-hidden rounded-full p-0 transition-[width,background-color] duration-[450ms] focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[#93A5E8] ${
-                        on ? "w-[34px] bg-[#C7D2FE]" : "w-2 bg-slate-300 hover:bg-slate-400"
-                      }`}
-                    >
-                      {on && (
-                        <span
-                          key={`${idx}-${running}`}
-                          className="absolute inset-0 origin-left rounded-full bg-nclex-blue"
-                          style={
-                            running
-                              ? { animation: `featured-dot-fill ${AUTOPLAY_MS}ms linear both` }
-                              : { transform: "scaleX(1)" }
-                          }
-                        />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-              <button
-                type="button"
-                onClick={() => go(idx + 1)}
-                aria-label="Next passers"
-                className="grid h-11 w-11 place-items-center rounded-full border border-slate-200 bg-white text-slate-900 shadow-[0_1px_2px_rgba(15,23,42,.06),0_8px_18px_-12px_rgba(30,43,88,.5)] transition-colors hover:border-nclex-blue hover:bg-nclex-blue hover:text-white active:scale-[.92] focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[#93A5E8]"
-              >
+              {n <= 10 ? (
+                <div className="flex items-center gap-[7px]">
+                  {passers.map((p, i) => {
+                    const on = i === idx;
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => go(i)}
+                        aria-label={`Go to passer ${i + 1}`}
+                        aria-current={on}
+                        className={`relative h-2 overflow-hidden rounded-full p-0 transition-[width,background-color] duration-[450ms] focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[#93A5E8] ${
+                          on ? "w-[34px] bg-[#C7D2FE]" : "w-2 bg-slate-300 hover:bg-slate-400"
+                        }`}
+                      >
+                        {on && (
+                          <span
+                            key={`${idx}-${running}`}
+                            className="absolute inset-0 origin-left rounded-full bg-nclex-blue"
+                            style={
+                              running
+                                ? { animation: `featured-dot-fill ${AUTOPLAY_MS}ms linear both` }
+                                : { transform: "scaleX(1)" }
+                            }
+                          />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <span className="min-w-[64px] text-center text-sm font-bold tabular-nums text-slate-600" aria-live="polite">
+                  {idx + 1} / {n}
+                </span>
+              )}
+              <button type="button" onClick={() => go(idx + 1)} aria-label="Next passer" className={navBtn}>
                 <ChevronRight className="h-4 w-4" />
               </button>
             </div>
@@ -497,3 +521,4 @@ const TestimonialSlider = () => {
 };
 
 export default TestimonialSlider;
+

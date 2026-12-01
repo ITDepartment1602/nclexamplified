@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { X, Menu, Home, Info, Layers, Mail } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { OPEN_ENROLL_EVENT } from "@/lib/enroll";
 
 const Navbar: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -11,6 +12,13 @@ const Navbar: React.FC = () => {
   const [hoveredPath, setHoveredPath] = useState<string | null>(null);
   const navigate = useNavigate();
   const location = useLocation();
+
+  // other parts of the page (e.g. the footer's "Enroll Now") open the same enroll dialog
+  useEffect(() => {
+    const open = () => setShowModal(true);
+    window.addEventListener(OPEN_ENROLL_EVENT, open);
+    return () => window.removeEventListener(OPEN_ENROLL_EVENT, open);
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -45,9 +53,9 @@ const Navbar: React.FC = () => {
   // isAnchor: an in-page "#section" link (none right now; the render code supports it)
   const navLinks: { name: string; path: string; icon: typeof Home; isAnchor?: boolean }[] = [
     { name: "Home", path: "/", icon: Home },
-    { name: "About", path: "/about", icon: Info },
-    { name: "Services", path: "/services", icon: Layers },
-    { name: "Contact", path: "/contact", icon: Mail },
+    { name: "About Us", path: "/about", icon: Info },
+    { name: "Review Program", path: "/services", icon: Layers },
+    { name: "Contact Us", path: "/contact", icon: Mail },
   ];
 
   return (
@@ -70,7 +78,7 @@ const Navbar: React.FC = () => {
           </div>
 
           {/* Desktop Menu */}
-          <div className="hidden lg:flex items-center justify-center space-x-2 flex-1 px-8 relative" onMouseLeave={() => setHoveredPath(null)}>
+          <div className="hidden lg:flex items-center justify-center space-x-0 xl:space-x-2 flex-none px-2 xl:px-8 relative" onMouseLeave={() => setHoveredPath(null)}>
             {navLinks.map((link) => {
               const isActive = location.pathname === link.path && !link.isAnchor;
               const Icon = link.icon;
@@ -79,7 +87,7 @@ const Navbar: React.FC = () => {
                   key={link.name}
                   href={link.path}
                   onMouseEnter={() => setHoveredPath(link.path)}
-                  className="relative px-5 py-2.5 flex items-center justify-center gap-2 text-sm font-medium text-gray-600 hover:text-black transition-colors duration-300 z-10"
+                  className="relative px-3 xl:px-5 py-2.5 whitespace-nowrap shrink-0 flex items-center justify-center gap-2 text-sm font-medium text-gray-600 hover:text-black transition-colors duration-300 z-10"
                 >
                   <Icon className="w-4 h-4 opacity-70" />
                   {link.name}
@@ -97,7 +105,7 @@ const Navbar: React.FC = () => {
                   to={link.path}
                   onMouseEnter={() => setHoveredPath(link.path)}
                   onClick={(e) => handleScrollToTop(e, link.path)}
-                  className={`relative px-5 py-2.5 flex items-center justify-center gap-2 text-sm transition-colors duration-300 z-10 ${
+                  className={`relative px-3 xl:px-5 py-2.5 whitespace-nowrap shrink-0 flex items-center justify-center gap-2 text-sm transition-colors duration-300 z-10 ${
                     isTransparent
                       ? isActive ? "text-white font-bold drop-shadow-md" : "text-white/90 hover:text-white font-semibold drop-shadow-md"
                       : isActive ? "text-[#3E53A0] font-bold" : "text-gray-600 hover:text-black font-medium"
@@ -129,25 +137,25 @@ const Navbar: React.FC = () => {
           </div>
 
           {/* Right: Auth Buttons */}
-          <div className="hidden lg:flex flex-1 items-center justify-end gap-3 z-50">
+          <div className="hidden lg:flex flex-1 items-center justify-end gap-1 z-50">
             <a href="https://nclexamplifiedreviewcenter.com/nclex/login">
               <Button
                 variant="ghost"
-                className={`h-9 px-5 py-0 text-sm font-semibold rounded-full transition-all duration-300 ${
+                className={`h-9 px-3.5 py-0 text-sm whitespace-nowrap font-semibold rounded-full transition-all duration-300 ${
                   isTransparent
                     ? "text-white hover:text-white hover:bg-white/10"
                     : "text-gray-600 hover:text-black hover:bg-gray-50"
                 }`}
               >
-                Login
+                Student Login
               </Button>
             </a>
 
             <Button
               onClick={() => setShowModal(true)}
-              className="h-9 px-6 py-0 bg-primary text-white text-sm font-semibold rounded-full shadow-sm hover:bg-red-500 hover:shadow-[0_0_15px_rgba(239,68,68,0.6)] hover:scale-105 active:scale-95 transition-all duration-500 ease-out flex items-center justify-center overflow-visible"
+              className="h-9 px-5 xl:px-6 py-0 whitespace-nowrap bg-primary text-white text-sm font-semibold rounded-full shadow-sm hover:bg-red-500 hover:shadow-[0_0_15px_rgba(239,68,68,0.6)] hover:scale-105 active:scale-95 transition-all duration-500 ease-out flex items-center justify-center overflow-visible"
             >
-              <span className="leading-none mt-0.5">Register</span>
+              <span className="leading-none mt-0.5">Enroll Now</span>
             </Button>
           </div>
 
@@ -229,7 +237,7 @@ const Navbar: React.FC = () => {
                 <div className="mt-8 flex flex-col gap-4 border-t border-gray-100 pt-8">
                   <a href="https://nclexamplifiedreviewcenter.com/nclex/login" className="w-full block">
                     <Button variant="outline" className="w-full py-6 text-base font-semibold text-gray-700 bg-white hover:bg-gray-50 hover:text-black border-gray-200 rounded-xl transition-all">
-                      Login
+                      Student Login
                     </Button>
                   </a>
                   <Button
@@ -239,7 +247,7 @@ const Navbar: React.FC = () => {
                     }}
                     className="w-full py-6 text-base font-semibold bg-primary text-white transition-all duration-300 hover:bg-black rounded-xl shadow-lg shadow-black/5"
                   >
-                    Register
+                    Enroll Now
                   </Button>
                 </div>
               </div>
