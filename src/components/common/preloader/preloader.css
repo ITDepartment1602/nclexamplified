@@ -5,8 +5,8 @@
      0.10s  the NCLEX Amplified seal pops in (shine sweep at 0.80s)
      0.30s  "YOU'RE" rises letter by letter
      0.48s  "NEXT," slams in — shake, flash
-     0.92s  "USRN!" stamps in — shake, flash, confetti, swoosh underline
-     2.10s  intro done (INTRO in scene.ts); leaves once the page is ready
+     0.78s  "USRN!" stamps in — shake, flash, confetti, swoosh underline
+     1.80s  intro done (INTRO in scene.ts); leaves once the page is ready
    Exit (.is-exiting): the seal and tagline zoom away and an iris opens. */
 
 /* keep the scrollbar showing while loading so nothing shifts on reveal;
@@ -29,7 +29,7 @@ html.preloading .agent-standby {
   --ease-in: cubic-bezier(0.55, 0, 0.8, 0.3);
   /* when "NEXT," and then "USRN!" land — the flashes, shakes and confetti hang off these */
   --impact: 0.62s;
-  --impact2: 1.06s;
+  --impact2: 0.92s;
 
   position: fixed;
   inset: 0;
@@ -164,15 +164,15 @@ html.preloading .agent-standby {
 }
 .narc-pl__usrn-word {
   display: inline-block;
-  animation: narc-stamp 0.4s ease-out 0.92s both;
+  animation: narc-stamp 0.4s ease-out 0.78s both;
 }
 .narc-pl__bang {
   display: inline-block;
   margin-left: 0.02em;
   transform-origin: 50% 90%;
   animation:
-    narc-bang 0.5s var(--ease-pop) 1.36s both,
-    narc-bang-wiggle 2.4s ease-in-out 2.2s infinite;
+    narc-bang 0.5s var(--ease-pop) 1s both,
+    narc-bang-wiggle 2.4s ease-in-out 1.9s infinite;
 }
 
 /* marker swoosh under NEXT! */
@@ -189,7 +189,7 @@ html.preloading .agent-standby {
   stroke-linecap: round;
   /* wiped on left → right (a dash draw can't be used: the stroke is non-scaling) */
   clip-path: inset(-50% 100% -50% 0);
-  animation: narc-wipe 0.35s var(--ease-out) 1.2s forwards;
+  animation: narc-wipe 0.35s var(--ease-out) 1.08s forwards;
 }
 
 /* confetti */

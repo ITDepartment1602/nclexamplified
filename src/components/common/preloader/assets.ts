@@ -1,29 +1,27 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { whenReady } from "@/lib/preloader";
 
+/*
+ * What the reveal waits for: only what is on the first screen.
+ *
+ * It used to wait for every image on the page (calendar, destinations,
+ * passers…, ~4 MB on the landing page) plus the API data behind them, which
+ * held visitors on slow connections for several seconds looking at the
+ * loader. Everything below the fold now loads lazily as it's scrolled to.
+ */
+
 /** Never hold the visitor longer than this, whatever is still loading. */
-const MAX_WAIT_MS = 12000;
-/** How long the API-driven sections get to load their data. */
-const API_WAIT_MS = 3000;
-/** How long the reveal waits on the page's images once the page has rendered. */
-const IMAGE_WAIT_MS = 3000;
+const MAX_WAIT_MS = 8000;
+/** How long the reveal waits on the first screen's images once the page has rendered. */
+const IMAGE_WAIT_MS = 2500;
+/**
+ * The hero shows its poster — the video's own first frame — until the video
+ * can play, so the swap is seamless; it's only worth waiting a moment for it.
+ */
+const VIDEO_WAIT_MS = 1200;
 
 const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
-
-/** Resolves once no react-query request is in flight. */
-function whenQueriesIdle(client: QueryClient): Promise<void> {
-  return new Promise((resolve) => {
-    let unsubscribe = () => {};
-    const check = () => {
-      if (client.isFetching() > 0) return;
-      unsubscribe();
-      resolve();
-    };
-    unsubscribe = client.getQueryCache().subscribe(check);
-    check();
-  });
-}
 
 /** Download + decode an image so it paints instantly once it is on screen. */
 export function preloadImage(src: string): Promise<void> {
@@ -39,36 +37,42 @@ export function preloadImage(src: string): Promise<void> {
   });
 }
 
-/**
- * Every image the rendered page will show: <img> tags (including lazy ones
- * that would otherwise wait until scrolled to) and inline background images.
- */
-function collectPageImages(): string[] {
-  const urls = new Set<string>();
+/** Images (and video posters) that sit on the first screen of the rendered page. */
+function collectFirstScreenImages(): string[] {
   const root = document.getElementById("root");
   if (!root) return [];
+  const vh = window.innerHeight;
+  const onFirstScreen = (el: Element) => {
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && r.top < vh && r.bottom > 0;
+  };
+  const urls = new Set<string>();
+  const add = (u: string | null | undefined) => {
+    if (u && !u.startsWith("data:")) urls.add(u);
+  };
 
   root.querySelectorAll("img").forEach((img) => {
-    const src = img.currentSrc || img.getAttribute("src");
-    if (src && !src.startsWith("data:")) urls.add(src);
+    if (onFirstScreen(img)) add(img.currentSrc || img.getAttribute("src"));
+  });
+  root.querySelectorAll("video[poster]").forEach((v) => {
+    if (onFirstScreen(v)) add(v.getAttribute("poster"));
   });
   root.querySelectorAll<HTMLElement>("[style*='url(']").forEach((el) => {
-    for (const m of el.style.backgroundImage.matchAll(/url\(["']?([^"')]+)["']?\)/g)) {
-      if (!m[1].startsWith("data:")) urls.add(m[1]);
-    }
+    if (!onFirstScreen(el)) return;
+    for (const m of el.style.backgroundImage.matchAll(/url\(["']?([^"')]+)["']?\)/g)) add(m[1]);
   });
   return [...urls];
 }
 
 /**
- * Resolves once the current page is fully rendered and its assets are ready
- * (or MAX_WAIT_MS passes). `onProgress` gets 0…1 as tasks complete; the task
- * list grows once the page's images are discovered, so smooth it on display.
+ * Resolves once the current page's first screen is rendered and ready (or
+ * MAX_WAIT_MS passes). `onProgress` gets 0…1 as tasks complete.
  */
 export function waitForPageAssets(
   extra: Promise<unknown>[],
   onProgress: (p: number) => void,
-  queryClient: QueryClient,
+  // kept for the call site; API data no longer holds the reveal
+  _queryClient?: QueryClient,
 ): Promise<void> {
   const isLanding = window.location.pathname === "/";
   let total = 0;
@@ -84,60 +88,23 @@ export function waitForPageAssets(
       });
   };
 
-  // Starts loading every image on the page not already queued.
-  const queued = new Set<string>();
-  const preloadNewImages = () =>
-    Promise.all(
-      collectPageImages()
-        .filter((src) => !queued.has(src) && queued.add(src))
-        .map((src) => track(preloadImage(src))),
-    );
-
-  // Images keep loading in the background regardless; the reveal only waits
-  // IMAGE_WAIT_MS for them, so a slow device or connection isn't held back
-  // by pictures far below the fold.
-  const capped = (p: Promise<unknown>) => Promise.race([p, sleep(IMAGE_WAIT_MS)]);
-
   // Deliberately not waiting on window "load": the third-party chat widget
   // holds it back for seconds without affecting anything on the page.
+  const route = whenReady("route");
   const tasks: Promise<unknown>[] = [
     ...extra.map((p) => track(p)),
     track(document.fonts?.ready ?? Promise.resolve()),
-    track(whenReady("route"), 2),
+    track(route, 2),
+    track(
+      route
+        .then(nextFrame)
+        .then(() => Promise.race([Promise.all(collectFirstScreenImages().map(preloadImage)), sleep(IMAGE_WAIT_MS)])),
+      2,
+    ),
   ];
 
   if (isLanding) {
-    // The hero video is the heaviest thing on the page — weight it accordingly.
-    tasks.push(track(whenReady("heroVideo"), 8));
-    tasks.push(
-      track(
-        whenReady("sections")
-          .then(nextFrame)
-          .then(() =>
-            capped(
-              Promise.all([
-                // what's on the page already starts right away…
-                preloadNewImages(),
-                // …while the API-driven sections (testimonials, calendar) fill in;
-                // their images join once the data lands, or after API_WAIT_MS
-                Promise.race([whenQueriesIdle(queryClient), sleep(API_WAIT_MS)])
-                  .then(nextFrame)
-                  .then(nextFrame)
-                  .then(preloadNewImages),
-              ]),
-            ),
-          ),
-        2,
-      ),
-    );
-  } else {
-    tasks.push(
-      track(
-        whenReady("route")
-          .then(nextFrame)
-          .then(() => capped(preloadNewImages())),
-      ),
-    );
+    tasks.push(track(route.then(() => Promise.race([whenReady("heroVideo"), sleep(VIDEO_WAIT_MS)])), 2));
   }
 
   return Promise.race([Promise.all(tasks).then(() => {}), sleep(MAX_WAIT_MS)]);

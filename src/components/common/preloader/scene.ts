@@ -9,7 +9,7 @@
  */
 
 /** Keep in sync with preloader.css — the tagline has landed and settled by now. */
-const INTRO = 2100;
+const INTRO = 1800;
 const INTRO_REDUCED = 900;
 /** is-exiting → iris starts opening (lets the tagline start zooming first). */
 const IRIS_DELAY = 120;

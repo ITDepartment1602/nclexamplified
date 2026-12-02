@@ -1,13 +1,14 @@
 
 import { lazy, Suspense } from "react";
-import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Preloader from "./components/common/Preloader";
 import ScrollToHash from "./components/common/ScrollToHash";
 import { ReadySignal } from "./lib/preloader";
+
+// No global toaster/tooltip providers: nothing on the site shows a toast or a
+// tooltip, and they pulled ~200 KB of Radix code into the first load. A page
+// that needs toasts should render <Toaster /> itself.
 
 const Index    = lazy(() => import("./pages/Index"));
 const About    = lazy(() => import("./pages/About"));
@@ -19,24 +20,20 @@ const queryClient = new QueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <BrowserRouter>
-        <Toaster />
-        <Sonner />
-        <Preloader />
-        <ScrollToHash />
-        <Suspense fallback={null}>
-          <Routes>
-            <Route path="/" element={<Index />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/services" element={<Services />} />
-            <Route path="/contact" element={<Contact />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-          <ReadySignal name="route" />
-        </Suspense>
-      </BrowserRouter>
-    </TooltipProvider>
+    <BrowserRouter>
+      <Preloader />
+      <ScrollToHash />
+      <Suspense fallback={null}>
+        <Routes>
+          <Route path="/" element={<Index />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/services" element={<Services />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+        <ReadySignal name="route" />
+      </Suspense>
+    </BrowserRouter>
   </QueryClientProvider>
 );
 
