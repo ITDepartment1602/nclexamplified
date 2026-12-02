@@ -143,7 +143,8 @@ const Navbar: React.FC = () => {
                 variant="ghost"
                 className={`h-9 px-3.5 py-0 text-sm whitespace-nowrap font-semibold rounded-full transition-all duration-300 ${
                   isTransparent
-                    ? "text-white hover:text-white hover:bg-white/10"
+                    ? // shadow so it stays readable over bright parts of the hero video
+                      "text-white hover:text-white hover:bg-white/10 [text-shadow:0_1px_3px_rgba(0,0,0,0.6),0_0_12px_rgba(0,0,0,0.35)]"
                     : "text-gray-600 hover:text-black hover:bg-gray-50"
                 }`}
               >
