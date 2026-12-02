@@ -9,11 +9,11 @@
  */
 
 /** Keep in sync with preloader.css — the tagline has landed and settled by now. */
-const INTRO = 1800;
+const INTRO = 1050;
 const INTRO_REDUCED = 900;
 /** is-exiting → iris starts opening (lets the tagline start zooming first). */
-const IRIS_DELAY = 120;
-const IRIS_DUR = 850;
+const IRIS_DELAY = 80;
+const IRIS_DUR = 550;
 const IRIS_FEATHER = 70;
 const FADE_DUR = 450; // reduced motion: plain fade instead of the iris
 

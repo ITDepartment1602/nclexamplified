@@ -2,11 +2,11 @@
    when it leaves.
 
    Timeline (from first paint):
-     0.10s  the NCLEX Amplified seal pops in (shine sweep at 0.80s)
-     0.30s  "YOU'RE" rises letter by letter
-     0.48s  "NEXT," slams in — shake, flash
-     0.78s  "USRN!" stamps in — shake, flash, confetti, swoosh underline
-     1.80s  intro done (INTRO in scene.ts); leaves once the page is ready
+     0.05s  the NCLEX Amplified seal pops in (shine sweep at 0.50s)
+     0.18s  "YOU'RE" rises letter by letter
+     0.30s  "NEXT," slams in — shake, flash
+     0.50s  "USRN!" stamps in — shake, flash, confetti, swoosh underline
+     1.05s  intro done (INTRO in scene.ts); leaves once the page is ready
    Exit (.is-exiting): the seal and tagline zoom away and an iris opens. */
 
 /* keep the scrollbar showing while loading so nothing shifts on reveal;
@@ -28,8 +28,8 @@ html.preloading .agent-standby {
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in: cubic-bezier(0.55, 0, 0.8, 0.3);
   /* when "NEXT," and then "USRN!" land — the flashes, shakes and confetti hang off these */
-  --impact: 0.62s;
-  --impact2: 0.92s;
+  --impact: 0.4s;
+  --impact2: 0.6s;
 
   position: fixed;
   inset: 0;
@@ -55,8 +55,8 @@ html.preloading .agent-standby {
   background: radial-gradient(closest-side, rgba(62, 83, 160, 0.14), rgba(62, 83, 160, 0.04) 55%, transparent);
   transform: translate(-50%, -50%);
   animation:
-    narc-halo-in 0.9s var(--ease-out) both,
-    narc-halo-breathe 2.6s ease-in-out 0.9s infinite;
+    narc-halo-in 0.6s var(--ease-out) both,
+    narc-halo-breathe 2.6s ease-in-out 0.6s infinite;
   pointer-events: none;
 }
 
@@ -64,8 +64,8 @@ html.preloading .agent-standby {
   position: relative;
   padding: 0 16px;
   animation:
-    narc-shake 0.3s ease-out var(--impact),
-    narc-shake 0.4s ease-out var(--impact2);
+    narc-shake 0.25s ease-out var(--impact),
+    narc-shake 0.3s ease-out var(--impact2);
 }
 
 /* ─── the seal over the tagline ─── */
@@ -80,7 +80,7 @@ html.preloading .agent-standby {
   position: relative;
   width: clamp(120px, 34vw, 210px);
   aspect-ratio: 1;
-  animation: narc-logo-in 0.55s var(--ease-pop) 0.1s both;
+  animation: narc-logo-in 0.4s var(--ease-pop) 0.05s both;
 }
 .narc-pl__logo img {
   display: block;
@@ -96,7 +96,7 @@ html.preloading .agent-standby {
   background: linear-gradient(110deg, transparent 38%, rgba(255, 255, 255, 0.85) 50%, transparent 62%) 160% 0 / 260% 100% no-repeat;
   -webkit-mask: url("/images/logo-loader.webp") center / contain no-repeat;
   mask: url("/images/logo-loader.webp") center / contain no-repeat;
-  animation: narc-shine 0.9s ease-in-out 0.8s both;
+  animation: narc-shine 0.6s ease-in-out 0.5s both;
   pointer-events: none;
 }
 
@@ -124,7 +124,7 @@ html.preloading .agent-standby {
 }
 .narc-pl__ch {
   display: inline-block;
-  animation: narc-rise 0.4s var(--ease-out) calc(0.3s + var(--i) * 35ms) both;
+  animation: narc-rise 0.3s var(--ease-out) calc(0.18s + var(--i) * 22ms) both;
 }
 
 .narc-pl__next {
@@ -152,7 +152,7 @@ html.preloading .agent-standby {
   background: radial-gradient(closest-side, rgba(236, 28, 36, 0.3), transparent);
   opacity: 0;
   transform: translate(-50%, -50%) scale(0.2);
-  animation: narc-flash 0.6s var(--ease-out) var(--impact);
+  animation: narc-flash 0.45s var(--ease-out) var(--impact);
   pointer-events: none;
 }
 .narc-pl__usrn::before {
@@ -160,19 +160,19 @@ html.preloading .agent-standby {
 }
 .narc-pl__next-word {
   display: inline-block;
-  animation: narc-slam 0.4s ease-out 0.48s both;
+  animation: narc-slam 0.3s ease-out 0.3s both;
 }
 .narc-pl__usrn-word {
   display: inline-block;
-  animation: narc-stamp 0.4s ease-out 0.78s both;
+  animation: narc-stamp 0.3s ease-out 0.5s both;
 }
 .narc-pl__bang {
   display: inline-block;
   margin-left: 0.02em;
   transform-origin: 50% 90%;
   animation:
-    narc-bang 0.5s var(--ease-pop) 1s both,
-    narc-bang-wiggle 2.4s ease-in-out 1.9s infinite;
+    narc-bang 0.4s var(--ease-pop) 0.65s both,
+    narc-bang-wiggle 2.4s ease-in-out 1.3s infinite;
 }
 
 /* marker swoosh under NEXT! */
@@ -189,7 +189,7 @@ html.preloading .agent-standby {
   stroke-linecap: round;
   /* wiped on left → right (a dash draw can't be used: the stroke is non-scaling) */
   clip-path: inset(-50% 100% -50% 0);
-  animation: narc-wipe 0.35s var(--ease-out) 1.08s forwards;
+  animation: narc-wipe 0.25s var(--ease-out) 0.7s forwards;
 }
 
 /* confetti */
@@ -210,7 +210,7 @@ html.preloading .agent-standby {
   border-radius: 50%;
   background: var(--blue);
   opacity: 0;
-  animation: narc-confetti 1s cubic-bezier(0.15, 0.7, 0.35, 1) calc(var(--impact2) + var(--d)) both;
+  animation: narc-confetti 0.9s cubic-bezier(0.15, 0.7, 0.35, 1) calc(var(--impact2) + var(--d)) both;
 }
 .narc-pl__bit--red {
   background: var(--red);
@@ -226,10 +226,10 @@ html.preloading .agent-standby {
 
 /* ─── exit ─── */
 .is-exiting .narc-pl__finale {
-  animation: narc-finale-out 0.45s var(--ease-in) both;
+  animation: narc-finale-out 0.35s var(--ease-in) both;
 }
 .is-exiting .narc-pl__halo {
-  animation: narc-fade-out 0.6s ease both;
+  animation: narc-fade-out 0.45s ease both;
 }
 
 /* ─── keyframes ─── */
