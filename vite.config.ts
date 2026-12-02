@@ -71,18 +71,9 @@ export default defineConfig(({ mode }) => ({
         manualChunks: {
           "vendor-react":  ["react", "react-dom", "react-router-dom"],
           "vendor-motion": ["framer-motion"],
-          "vendor-radix":  [
-            "@radix-ui/react-dialog",
-            "@radix-ui/react-tooltip",
-            "@radix-ui/react-dropdown-menu",
-            "@radix-ui/react-slot",
-            "@radix-ui/react-label",
-            "@radix-ui/react-checkbox",
-            "@radix-ui/react-select",
-            "@radix-ui/react-tabs",
-            "@radix-ui/react-toast",
-            "@radix-ui/react-separator",
-          ],
+          // Radix is deliberately not grouped: one shared chunk made every page
+          // download all of it (~220 KB) just for the tiny Slot used by <Button>.
+          // Left alone, each Radix package lands with the page that uses it.
           "vendor-misc":   ["@tanstack/react-query", "lucide-react", "clsx", "tailwind-merge"],
           "vendor-globe":  ["cobe"],
         },

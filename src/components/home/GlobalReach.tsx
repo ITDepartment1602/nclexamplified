@@ -243,7 +243,7 @@ const DestinationGallery: React.FC<{ isInView: boolean }> = React.memo(
               src={COUNTRIES[activeIdx].image}
               alt=""
               className="h-full w-full object-cover"
-              loading="eager"
+              loading="lazy"
               decoding="async"
             />
           </div>

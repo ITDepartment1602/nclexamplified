@@ -88,6 +88,7 @@ function Thumbnails({ items, index, setIndex }: ThumbnailsProps) {
               alt={item.title}
               className="w-full h-full object-cover pointer-events-none select-none"
               draggable={false}
+              loading="lazy"
               decoding="async"
             />
             {i === index && (
@@ -184,6 +185,7 @@ function Carousel({ items }: { items: CalendarCycle[] }) {
                       alt={item.title}
                       className="w-full h-full object-contain select-none pointer-events-none"
                       draggable={false}
+                      loading="lazy"
                       decoding="async"
                     />
                   </div>
