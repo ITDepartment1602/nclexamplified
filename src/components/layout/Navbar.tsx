@@ -136,27 +136,14 @@ const Navbar: React.FC = () => {
             })}
           </div>
 
-          {/* Right: Auth Buttons */}
-          <div className="hidden lg:flex flex-1 items-center justify-end gap-1 z-50">
-            <a href="https://nclexamplifiedreviewcenter.com/nclex/login">
-              <Button
-                variant="ghost"
-                className={`h-9 px-3.5 py-0 text-sm whitespace-nowrap font-semibold rounded-full transition-all duration-300 ${
-                  isTransparent
-                    ? // shadow so it stays readable over bright parts of the hero video
-                      "text-white hover:text-white hover:bg-white/10 [text-shadow:0_1px_3px_rgba(0,0,0,0.6),0_0_12px_rgba(0,0,0,0.35)]"
-                    : "text-gray-600 hover:text-black hover:bg-gray-50"
-                }`}
-              >
-                Student Login
-              </Button>
-            </a>
-
+          {/* Right: Student Login */}
+          <div className="hidden lg:flex flex-1 items-center justify-end z-50">
+            {/* hex, not bg-nclex-red: that class is !important and would block the hover colour */}
             <Button
-              onClick={() => setShowModal(true)}
-              className="h-9 px-5 xl:px-6 py-0 whitespace-nowrap bg-primary text-white text-sm font-semibold rounded-full shadow-sm hover:bg-red-500 hover:shadow-[0_0_15px_rgba(239,68,68,0.6)] hover:scale-105 active:scale-95 transition-all duration-500 ease-out flex items-center justify-center overflow-visible"
+              asChild
+              className="h-9 px-5 xl:px-6 py-0 text-sm font-semibold rounded-full bg-[#c04041] text-white shadow-sm hover:bg-[#3e53a0] hover:shadow-md active:scale-95 transition-all duration-300"
             >
-              <span className="leading-none mt-0.5">Enroll Now</span>
+              <a href="https://nclexamplifiedreviewcenter.com/nclex/login">Student Login</a>
             </Button>
           </div>
 
@@ -235,20 +222,12 @@ const Navbar: React.FC = () => {
                   );
                 })}
 
-                <div className="mt-8 flex flex-col gap-4 border-t border-gray-100 pt-8">
-                  <a href="https://nclexamplifiedreviewcenter.com/nclex/login" className="w-full block">
-                    <Button variant="outline" className="w-full py-6 text-base font-semibold text-gray-700 bg-white hover:bg-gray-50 hover:text-black border-gray-200 rounded-xl transition-all">
-                      Student Login
-                    </Button>
-                  </a>
+                <div className="mt-8 border-t border-gray-100 pt-8">
                   <Button
-                    onClick={() => {
-                      setShowModal(true);
-                      setIsOpen(false);
-                    }}
-                    className="w-full py-6 text-base font-semibold bg-primary text-white transition-all duration-300 hover:bg-black rounded-xl shadow-lg shadow-black/5"
+                    asChild
+                    className="w-full py-6 text-base font-semibold rounded-xl bg-[#c04041] text-white shadow-lg shadow-black/5 hover:bg-[#3e53a0] active:bg-[#3e53a0] transition-colors duration-300"
                   >
-                    Enroll Now
+                    <a href="https://nclexamplifiedreviewcenter.com/nclex/login">Student Login</a>
                   </Button>
                 </div>
               </div>

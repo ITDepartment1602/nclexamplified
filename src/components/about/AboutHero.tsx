@@ -134,16 +134,14 @@ const AboutHero: React.FC = () => {
                 <div aria-hidden className="absolute -right-16 -top-16 h-56 w-56 rounded-full border border-white/10" />
                 <div aria-hidden className="absolute -right-6 -top-6 h-36 w-36 rounded-full border border-white/10" />
                 <div className="relative flex items-center gap-4 sm:gap-5">
-                  <span className="grid h-[76px] w-[76px] shrink-0 place-items-center rounded-full bg-white p-1.5 shadow-[0_10px_24px_-8px_rgba(0,0,0,0.45)] ring-4 ring-white/15 sm:h-[84px] sm:w-[84px]">
-                    <img
-                      src="/images/logo-loader.webp"
-                      alt="NCLEX Amplified Review Center seal"
-                      width={720}
-                      height={720}
-                      decoding="async"
-                      className="h-full w-full object-contain"
-                    />
-                  </span>
+                  <img
+                    src="/images/logo-loader.webp"
+                    alt="NCLEX Amplified Review Center seal"
+                    width={720}
+                    height={720}
+                    decoding="async"
+                    className="h-[84px] w-[84px] shrink-0 object-contain sm:h-24 sm:w-24"
+                  />
                   <div className="min-w-0">
                     <p className="text-[0.65rem] font-semibold uppercase tracking-[0.22em] text-white/60">
                       Est. 2021 · Philippines
