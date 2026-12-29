@@ -36,7 +36,7 @@ const PROGRAM: FooterLink[] = [
   { label: "NCLEX-RN Review Program", to: "/services" },
   { label: "What's Included", to: "/services#included" },
   { label: "Program Overview", to: "/services#program-overview" },
-  { label: "Studium CAT", to: "/services#studium" },
+  { label: "Studium Question Bank", to: "/services#studium" },
   { label: "NCLEX Cycle Calendar", to: "/#calendar" },
   { label: "Why Choose Us", to: "/#why-choose-us" },
 ];
@@ -53,7 +53,7 @@ const RESOURCES: FooterLink[] = [
     external: true,
   },
   {
-    label: "Studium CAT Platform",
+    label: "Visit Studium",
     to: "https://home.studium.cat",
     external: true,
   },

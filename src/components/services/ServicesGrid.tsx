@@ -1,14 +1,7 @@
 
 import React from "react";
 import { motion } from "framer-motion";
-import { ContainerScroll } from "@/components/ui/container-scroll-animation";
 import {
-  CheckCircle2,
-  BookOpen,
-  BarChart3,
-  RotateCcw,
-  Zap,
-  ArrowRight,
   Infinity as InfinityIcon,
   Video,
   LayoutDashboard,
@@ -24,6 +17,7 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import SectionHeader from "@/components/common/SectionHeader";
+import StudiumSection from "./StudiumSection";
 
 /* ─── Services, grouped so the page reads as three clear promises ─── */
 type Service = { icon: React.ElementType; title: string; description: string };
@@ -107,14 +101,6 @@ const GROUPS: { key: string; label: string; blurb: string; icon: React.ElementTy
   },
 ];
 
-/* ─── Studium feature pills ─── */
-const PILLS = [
-  { icon: <CheckCircle2 className="h-3.5 w-3.5" />, label: "Real NCLEX Simulation" },
-  { icon: <BookOpen className="h-3.5 w-3.5" />, label: "4,000+ Questions" },
-  { icon: <BarChart3 className="h-3.5 w-3.5" />, label: "Progress Tracking" },
-  { icon: <RotateCcw className="h-3.5 w-3.5" />, label: "Review Anytime" },
-];
-
 /* ─── Component ─── */
 const ServicesGrid: React.FC = () => {
   return (
@@ -185,103 +171,7 @@ const ServicesGrid: React.FC = () => {
         </div>
       </section>
 
-      {/* ════════ Studium CAT — Premium Section ════════ */}
-      <section id="studium" className="relative bg-white overflow-hidden font-sans">
-
-        {/* Soft ambient glow */}
-        {/* soft brand light — radial gradients that fade out well inside the section,
-            so nothing is cut off at its edges */}
-        <div aria-hidden className="pointer-events-none absolute inset-0">
-          <div className="absolute left-1/2 top-0 h-[420px] w-[900px] max-w-full -translate-x-1/2 bg-[radial-gradient(closest-side,rgba(62,83,160,0.07),transparent)]" />
-          <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-white" />
-        </div>
-
-        <ContainerScroll
-          titleComponent={
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.65, ease: "easeOut" }}
-              className="relative z-10 px-4"
-            >
-              {/* Eyebrow badge */}
-              <span className="inline-flex items-center gap-2 rounded-full border border-nclex-blue/25 bg-nclex-blue/[0.06] px-4 py-1.5 text-[0.6rem] font-bold uppercase tracking-[0.25em] text-nclex-blue mb-5">
-                <Zap className="h-3 w-3" />
-                Computer Adaptive Test
-              </span>
-
-              {/* Headline */}
-              <h2 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-extrabold tracking-tight text-slate-900 mb-4 leading-tight">
-                Meet{" "}
-                <span className="text-nclex-blue">Studium CAT</span>
-              </h2>
-
-              <p className="mx-auto max-w-xl text-slate-500 text-base leading-relaxed mb-7">
-                Your all-in-one Computer Adaptive Test platform — built like UWorld, Archer, and Bootcamp,
-                but engineered to help Filipino nurses{" "}
-                <span className="font-semibold text-slate-700">pass smarter</span>.
-              </p>
-
-              {/* Feature pills */}
-              <div className="flex flex-wrap justify-center gap-2.5 mb-7">
-                {PILLS.map((pill, i) => (
-                  <span
-                    key={i}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/80 backdrop-blur-sm px-3.5 py-1.5 text-xs font-semibold text-slate-600 shadow-sm"
-                  >
-                    <span className="text-nclex-blue">{pill.icon}</span>
-                    {pill.label}
-                  </span>
-                ))}
-              </div>
-
-              {/* CTA */}
-              <a
-                href="https://home.studium.cat"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group inline-flex items-center gap-2 rounded-full bg-nclex-blue px-7 py-3 text-sm font-bold text-white shadow-md shadow-nclex-blue/25 transition-all duration-300 hover:bg-[#2e3f7a] hover:shadow-lg hover:shadow-nclex-blue/30 hover:-translate-y-0.5"
-              >
-                Start Your Studium Today
-                <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-              </a>
-              <p className="mt-2.5 text-[0.7rem] text-slate-400 tracking-wide">
-                Practice, review, and pass with confidence
-              </p>
-            </motion.div>
-          }
-        >
-          {/*
-           * ══════════════════════════════════════════════════════
-           * 📸  MEDIA INSERTION ZONE — currently: studium.jpg
-           *
-           * To swap the image, replace the <img> tag below with:
-           *
-           * GIF:
-           *   <img src="/lovable-uploads/studium-demo.gif"
-           *        alt="Studium CAT" className="w-full h-full object-cover object-top" />
-           *
-           * MP4 Video (autoplay, muted):
-           *   <video src="/lovable-uploads/studium-demo.mp4"
-           *          autoPlay muted loop playsInline
-           *          className="w-full h-full object-cover object-top" />
-           *
-           * Loom / YouTube iframe:
-           *   <iframe src="https://www.loom.com/embed/YOUR_VIDEO_ID"
-           *           className="w-full h-full border-0"
-           *           allow="autoplay; fullscreen" />
-           * ══════════════════════════════════════════════════════
-           */}
-          <img
-            src="/lovable-uploads/studium.jpg"
-            alt="Studium CAT Dashboard"
-            className="w-full h-full object-cover object-top"
-            draggable={false}
-          />
-        </ContainerScroll>
-
-      </section>
+      <StudiumSection />
     </>
   );
 };
